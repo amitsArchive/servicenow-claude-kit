@@ -122,18 +122,17 @@ You should see one `priority|count` line per priority. Then ask Claude: "How man
 
 ### Working with the agents
 
-Your main session plans and delegates; four agents in `.claude/agents/` do the work, each on the model that fits it:
+Your main session plans and delegates; three agents in `.claude/agents/` do the work, each on the model that fits it:
 
 | Agent | Model | Does |
 |---|---|---|
 | `sn-scout` | Haiku | Counts, field names, existing scripts, repo search. Read-only. |
-| `sn-builder` | Sonnet | Writes scripts to `src/` and `fixes/`. Never deploys. |
-| `sn-reviewer` | Opus | Checks scripts before you deploy; `VERDICT: PASS` or a list of issues. |
-| `sn-logs` | Haiku | Wide log sweeps. A quick check after a test is done by the main session from grouped `sn logs` output. |
+| `sn-plan` | Sonnet | Turns the confirmed facts into a short build plan - record type, file(s), approach, edge cases. Never writes files. |
+| `sn-builder` | Sonnet | Writes scripts to `src/` and `fixes/` from the plan. Never deploys. |
 
-Ask for the outcome ("backfill the category on old incidents", "add a business rule that ..."), or start with `/sn-task <slug> <what it is>`. The session runs scout -> builder -> reviewer, keeps notes in `.claude/sn-work/<task>.md`, and tells you a script is ready only after `PASS`. You deploy, then say "check the logs".
+Ask for the outcome ("backfill the category on old incidents", "add a business rule that ..."), or start with `/sn-task <slug> <what it is>`. The session runs scout -> plan -> builder, keeps notes in `.claude/sn-work/<task>.md`. You deploy, then run `sn logs` yourself (any window - there's no separate log-sweep agent).
 
-All agents run on your Claude plan. The main session defaults to Sonnet (`"model": "sonnet"` in `.claude/settings.json`); switch to Opus in the model picker for design questions or hard debugging. Small questions (a few counts, one field) are answered directly without an agent. `sn-lint.ps1` checks every script written to `src/` or `fixes/` automatically, so the Opus reviewer only judges logic. The guard hook applies to agents too, and none of them can write to the instance.
+All agents run on your Claude plan. The main session defaults to Sonnet (`"model": "sonnet"` in `.claude/settings.json`); switch to Opus in the model picker for design questions or hard debugging. Small questions (a few counts, one field) are answered directly without an agent. `sn-lint.ps1` checks every script written to `src/` or `fixes/` automatically and is the last check before you deploy - there is no separate reviewer agent. The guard hook applies to agents too, and none of them can write to the instance.
 
 ### Reading the instance
 
